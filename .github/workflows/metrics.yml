@@ -4,18 +4,56 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+env:
+  # Palette from oussama-ezitouni.com: pink accent #ff5f9e, muted text #a1a1a1.
+  CSS: |
+    h1, h2, h2 a, .field a { color: #ff5f9e !important; }
+    .field, small, .field span { color: #a1a1a1 !important; }
+    .field svg, h2 svg { fill: #ff5f9e !important; }
+    [fill="#ebedf0"] { fill: #a1a1a1 !important; fill-opacity: .18; }
+    [fill="#9be9a8"] { fill: #ffc4dc !important; }
+    [fill="#40c463"] { fill: #ff8fbd !important; }
+    [fill="#30a14e"] { fill: #ff5f9e !important; }
+    [fill="#216e39"] { fill: #c2306f !important; }
 jobs:
   metrics:
     runs-on: ubuntu-latest
     steps:
       # Languages, achievements, notable and repository stats are left out: v3.34 breaks on the current GitHub API.
-      - uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6 # v3.34
+      - name: General
+        if: ${{ success() || failure() }}
+        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6 # v3.34
         with:
           filename: metrics.general.svg
           token: ${{ secrets.METRICS_TOKEN }}
           committer_token: ${{ github.token }}
           config_timezone: Africa/Casablanca
-          base: header, activity, community
-          config_order: base.header, isocalendar, base.activity+community
+          base: header
+          config_order: base.header, isocalendar
           plugin_isocalendar: yes
           plugin_isocalendar_duration: full-year
+          extras_css: ${{ env.CSS }}
+
+      - name: Activity
+        if: ${{ success() || failure() }}
+        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6 # v3.34
+        with:
+          filename: metrics.activity.svg
+          token: ${{ secrets.METRICS_TOKEN }}
+          committer_token: ${{ github.token }}
+          base: activity, community
+          extras_css: ${{ env.CSS }}
+
+      - name: People
+        if: ${{ success() || failure() }}
+        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6 # v3.34
+        with:
+          filename: metrics.people.svg
+          token: ${{ secrets.METRICS_TOKEN }}
+          committer_token: ${{ github.token }}
+          base: ""
+          plugin_people: yes
+          plugin_people_types: followers
+          plugin_people_limit: 28
+          plugin_people_size: 28
+          extras_css: ${{ env.CSS }}
